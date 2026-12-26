@@ -48,13 +48,41 @@ BEFORE (PS3 sprites)                 AFTER (Ryukishi sprites)
 
 ## 🚀 Install
 
-1. **Put this folder anywhere** (e.g. next to your game folder, or on the Desktop).
-2. Double-click **`INSTALL.bat`**.
-3. If prompted for a game folder, paste the path to your Umineko Project folder
-   (the one with `onscripter-ru.exe`).
-4. Wait — download (~1 GB, resumable) + conversion takes roughly 10–20 minutes
-   depending on your connection and disk.
-5. Launch the game normally. **No admin needed.**
+### 1. Download
+
+Grab **`umineko-potato-mod.zip`** from the
+[Releases page](https://github.com/cmtaha7-cell/umineko-potato-mod/releases)
+and extract it (Windows "Extract All" or 7-Zip).
+
+> ⚠️ Install [7-Zip](https://www.7-zip.org) **before running the installer** —
+> it is needed to extract the sprite packs.
+
+### 2. Where to put it
+
+Extract the `umineko-potato-mod` folder **inside your Umineko Project game
+folder** — the one containing `onscripter-ru.exe`:
+
+```
+<Umineko Project folder>/
+├── onscripter-ru.exe
+├── sprites/
+└── umineko-potato-mod/      ← extract here
+    ├── INSTALL.bat
+    ├── REVERT.bat
+    ├── FIX-SAVES.bat
+    └── ...
+```
+
+The installer finds your game automatically this way. (Anywhere else works
+too — it will simply ask you to paste the game folder path when it runs.)
+
+### 3. Run it
+
+1. Double-click **`INSTALL.bat`**.
+2. Wait — download (~1 GB, resumable) + backup + conversion takes roughly
+   10–20 minutes depending on your connection and disk.
+3. When you see **`INSTALL COMPLETE`**, launch `onscripter-ru.exe` normally.
+   **No admin needed.**
 
 Already installed once? Rerunning is safe: downloads, extraction, backup, and
 already-converted sprites are all skipped automatically (incremental).
