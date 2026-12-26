@@ -1,0 +1,7 @@
+# local working data — never committed (large files, downloads, backups)
+work/
+*.7z
+*.zip
+
+# logs
+*.log
