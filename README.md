@@ -16,10 +16,14 @@ George and Kasumi are among the 123 sprites newly recovered in v1.1.0.*
 
 ## ✨ What you get
 
-- **2,933 of 2,946 sprites (99.6%)** replaced with Ryukishi07's original art
+- **2,946 of 2,946 sprites (100%)** replaced with Ryukishi07's original art —
+  every single sprite in the game
 - Main characters at **97–100%** coverage, 40+ characters at 100%
+- **`PLAY.bat`** — double-click, (optionally switch style), game starts
 - **100% reversible** — a full backup of your originals is made first, and
   `SWITCH-ART.bat` flips between Ryukishi and PS3 art in seconds
+- **Your saves are safe** — art and saves live in different places; switching
+  never touches your save file (see the saves section)
 - Speech/lip-sync mouths handled correctly (Ryukishi sprites use static mouths;
   sprites that keep PS3 art keep their animated mouths)
 - `VERIFY.bat` audits every installed sprite (geometry, placement, mouths)
@@ -27,14 +31,33 @@ George and Kasumi are among the 123 sprites newly recovered in v1.1.0.*
 
 ## ⚠️ What to expect
 
-- Only **13 sprites** keep PS3 art — those expressions have no Ryukishi drawing
-  in either pack (checked exhaustively: cross-pose, alternate names, QA+AA).
-  They're listed in `work\install-report.txt` after install.
+- **12 sprites use the nearest available Ryukishi expression** (flagged
+  `nearest` in `work\install-report.txt`): when a character's exact expression
+  doesn't exist in either pack in any pose, the closest one in the same pose is
+  used instead — so PS3 art can never flash mid-scene. The fills are chosen by
+  pose first, then expression similarity (with hand-checked pairs like
+  smile↔smile, pout↔troubled).
+- **`s55`** only exists in the packs' gallery tree as full-body art — the
+  installer crops it to the standard sprite framing automatically.
 - When an expression isn't an exact match, the closest available Ryukishi
-  expression in the same pose is used (flagged internally as `xpose`).
+  drawing is used (flagged internally as `xpose`).
 - Ryukishi's art is proportionally chunkier — characters look a bit beefier at
   the same height. This is the original art, not a scaling bug (geometry is
   audited: same canvas heights, same placement).
+
+## 💾 Your saves are safe
+
+Art and saves live in **different places**, so they can never interfere:
+
+- Your saves are stored in `C:\ProgramData\ONScripter-RU\` — outside the game
+  folder entirely.
+- Every tool here only ever reads and writes inside the game's `sprites\`
+  folder, and copies are merge-only (nothing outside `sprites\` is touched,
+  nothing is deleted).
+- The same save file works in **both art styles** — switch as often as you
+  like, your progress is untouched.
+- Tools refuse to run while the game is open, so a switch can never be
+  interrupted halfway.
 
 ## 🖥️ Requirements
 
@@ -82,11 +105,21 @@ the game folder path when it runs.
 1. Double-click **`INSTALL.bat`**.
 2. Wait — download (~1 GB, resumable) + backup + conversion takes roughly
    10–20 minutes depending on your connection and disk.
-3. When you see **`INSTALL COMPLETE`**, launch `onscripter-ru.exe` normally.
+3. When you see **`INSTALL COMPLETE`**, double-click **`PLAY.bat`** — it shows
+   your current art style, lets you switch, and starts the game.
    **No admin needed.**
 
 Already installed once? Rerunning is safe: downloads, extraction, backup, and
 already-converted sprites are all skipped automatically (incremental).
+
+## ▶️ Play
+
+Double-click **`PLAY.bat`** any time:
+
+- Shows your current art style (Ryukishi or PS3, detected by checksum)
+- Press **Enter** to play, or **P**/**S** to switch style first, then play
+- Starts the game with no admin rights
+- If the game is already running, it tells you instead of opening a second copy
 
 ## ↩️ Revert / switch
 
@@ -128,18 +161,20 @@ untouched.
 umineko-potato-mod/
 ├── README.md          ← you are here
 ├── preview.png        ← before/after comparison
+├── PLAY.bat           ← double-click to play (shows/switches art style, starts game)
 ├── INSTALL.bat        ← double-click to install
 ├── REVERT.bat         ← double-click to restore PS3 sprites
 ├── SWITCH-ART.bat     ← toggle Ryukishi / PS3 art instantly
 ├── VERIFY.bat         ← audit the install (geometry, mouths, integrity)
 ├── FIX-SAVES.bat      ← save-permission fix
 ├── install.ps1        ← the pipeline (download → extract → backup → convert → install)
+├── play.ps1
 ├── revert.ps1
 ├── switch-art.ps1
 ├── verify.ps1
 ├── fix-saves.ps1
 └── data/
-    └── sources_final.txt   ← sprite name mapping (2,933 entries, paths only —
+    └── sources_final.txt   ← sprite name mapping (2,946 entries, paths only —
                               no game assets are included in this package)
 ```
 

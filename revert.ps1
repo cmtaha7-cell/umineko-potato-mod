@@ -32,6 +32,7 @@ if (-not (Test-Path (Join-Path $GamePath 'sprites'))) { Die "No sprites folder i
 if (-not (Test-Path $Backup)) { Die "No backup found at: $Backup`n(If you deleted the work folder, the backup is gone - reinstall the mod to recreate it, or restore sprites another way.)" }
 $bCount = (Get-ChildItem $Backup -Recurse -Filter *.png).Count
 Ok "Backup: $Backup ($bCount files)"
+if (Get-Process onscripter-ru -ErrorAction SilentlyContinue) { Die 'The game is running - close it first, then run REVERT again.' }
 
 Say 'STEP 2/2 - Restoring original PS3 sprites...'
 robocopy $Backup (Join-Path $GamePath 'sprites') /E /NFL /NDL /NJH /NJS /R:2 /W:2 | Out-Null
@@ -44,6 +45,7 @@ Write-Host '   REVERT COMPLETE - original PS3 sprites restored' -ForegroundColor
 Write-Host "   Game sprite total: $gCount" -ForegroundColor Green
 Write-Host '  ============================================' -ForegroundColor Green
 Write-Host ''
+Write-Host '   Your saves are safe - reverting art never touches them (they live in ProgramData).'
 Write-Host '   To reinstall the mod, run INSTALL.bat again.'
 Write-Host ''
 Write-Host 'Press Enter to close.'

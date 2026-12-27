@@ -40,6 +40,7 @@ if (-not (Test-Path (Join-Path $GamePath 'sprites')))           { Die "No sprite
 $gameSprites = Join-Path $GamePath 'sprites'
 $UP_COUNT = (Get-ChildItem $gameSprites -Directory | ForEach-Object { $d = Join-Path $_.FullName '1'; if (Test-Path $d) { (Get-ChildItem $d -Filter *.png).Count } } | Measure-Object -Sum).Sum
 Ok "Game: $GamePath ($UP_COUNT sprites)"
+if (Get-Process onscripter-ru -ErrorAction SilentlyContinue) { Die 'The game is running - close Umineko first, then run INSTALL again.' }
 if ($UP_COUNT -ne 2946) { Warn "Expected 2946 sprites for Umineko Project; found $UP_COUNT. Continuing - missing targets will be skipped." }
 
 New-Item -ItemType Directory -Path $Work -Force | Out-Null
@@ -106,9 +107,30 @@ if (-not (Test-Path $Backup)) {
 # ---------- 5. build the local source map ----------
 Say 'STEP 5/8 - Preparing sprite mapping...'
 if (-not (Test-Path $DataFile)) { Die "Missing data\sources_final.txt" }
+Add-Type -AssemblyName System.Drawing
+# special source: s55 exists only in the gallery tree as full-body art (with a magic
+# circle) - crop it at install time to the standard sprite framing, so no game asset
+# ever ships inside this package
+$extraDir = Join-Path $Work 'sources-extra'
+$s55full  = Join-Path $Work 'extracted-AA\big\bmp\r_click\cha_tati\ep8_2\s55.png'
+$s55upper = Join-Path $extraDir 's55_upper.png'
+if (-not (Test-Path $s55upper) -and (Test-Path $s55full)) {
+  New-Item -ItemType Directory -Path $extraDir -Force | Out-Null
+  $s55bmp = New-Object System.Drawing.Bitmap($s55full)
+  $s55rect = New-Object System.Drawing.Rectangle(0, 0, $s55bmp.Width, [int]($s55bmp.Height * 0.60))
+  $s55crop = $s55bmp.Clone($s55rect, $s55bmp.PixelFormat)
+  $s55bmp.Dispose()
+  $s55crop.Save($s55upper, [System.Drawing.Imaging.ImageFormat]::Png)
+  $s55crop.Dispose()
+}
 $mapText = [System.IO.File]::ReadAllText($DataFile).Replace('<WORKDIR>', $Work)
 $localMap = Join-Path $Work 'sources_final.txt'
-[System.IO.File]::WriteAllLines($localMap, ($mapText -split "`r?`n" | Where-Object { $_ -match '\S' }))
+$outLines = @($mapText -split "`r?`n" | Where-Object { $_ -match '\S' })
+if (-not (Test-Path $s55upper)) {
+  $outLines = @($outLines | Where-Object { ($_ -split "`t")[0] -ne 's55' })
+  Warn 's55 special source unavailable - that sprite keeps PS3 art'
+}
+[System.IO.File]::WriteAllLines($localMap, $outLines)
 $mapLines = Get-Content $localMap
 Ok "$($mapLines.Count) sprite mappings ready"
 
@@ -133,13 +155,14 @@ function Get-Info([string]$path) {
   return @{empty=$false; w=$w; h=$h; x0=$minX; y0=$minY; x1=$maxX; y1=$maxY; cw=($maxX-$minX+1); ch=($maxY-$minY+1)}
 }
 
-$map = @{}; $xpose = @{}
+$map = @{}; $xpose = @{}; $near = @{}
 foreach ($line in $mapLines) {
   $p = $line -split "`t"
   if ($p.Count -ge 3) {
     $k = "$($p[0])/$($p[1])"
     $map[$k] = $p[2]
-    if ($p.Count -ge 4 -and $p[3] -eq 'xpose') { $xpose[$k] = $true }
+    if ($p.Count -ge 4 -and ($p[3] -eq 'xpose' -or $p[3] -eq 'nearest')) { $xpose[$k] = $true }
+    if ($p.Count -ge 4 -and $p[3] -eq 'nearest') { $near[$k] = $true }
   }
 }
 
@@ -257,13 +280,16 @@ foreach ($charDir in (Get-ChildItem $gameSprites -Directory)) {
 }
 $xposeCount = 0
 foreach ($k in $map.Keys) { if ($xpose.ContainsKey($k)) { $xposeCount++ } }
+$nearCount = 0
+foreach ($k in $map.Keys) { if ($near.ContainsKey($k)) { $nearCount++ } }
 $rep = New-Object System.Collections.Generic.List[string]
 $rep.Add('=== Umineko Potato Mod - install report ===')
 $rep.Add("date    : $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')")
 $rep.Add("game    : $GamePath")
 $rep.Add("converted (Ryukishi art) : $done  (of $($map.Count) mapped; $($skippedNoTarget) targets not present in this game version)")
-$rep.Add("  exact/near pose sources : $($done - $xposeCount)")
-$rep.Add("  nearest-pose sources    : $xposeCount (flagged xpose)")
+$rep.Add("  exact sources           : $($done - $xposeCount)")
+$rep.Add("  cross-pose sources      : $($xposeCount - $nearCount) (flagged xpose)")
+$rep.Add("  nearest-expression fills: $nearCount (flagged nearest)")
 $rep.Add("kept PS3 art              : $($keptList.Count)")
 $rep.Add("mouth overlays blanked    : $blanked")
 $rep.Add("PS3 backup                : $Backup")
@@ -283,6 +309,7 @@ Write-Host '  ============================================' -ForegroundColor Gre
 Write-Host ''
 Write-Host '   - Start the game normally (no admin needed).'
 Write-Host '   - Speech mouths are static on replaced sprites (normal).'
+Write-Host '   - Your saves are safe: they live in ProgramData and are never touched.'
 Write-Host '   - Report: work\install-report.txt (what changed, what kept PS3 art).'
 Write-Host '   - VERIFY.bat audits the install. SWITCH-ART.bat toggles Ryukishi/PS3.'
 Write-Host '   - To revert: run REVERT.bat (originals are in work\sprites-backup).'

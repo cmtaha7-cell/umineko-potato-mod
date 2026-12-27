@@ -2931,3 +2931,16 @@ ka2	ka2_a12_defo2	<WORKDIR>\extracted-QA\big\bmp\tati\kan\1\ka2_defa2.png	xpose
 ka2	ka2_a12_nayamu1	<WORKDIR>\extracted-QA\big\bmp\tati\kan\1\ka2_nayamua1.png	xpose
 ka2	ka2_a13_fuman1	<WORKDIR>\extracted-QA\big\bmp\tati\kan\1\ka2_fumana1.png	xpose
 ka2	ka2_a13_nayamu1	<WORKDIR>\extracted-QA\big\bmp\tati\kan\1\ka2_nayamua1.png	xpose
+ama	ama_a25_yareyare1	<WORKDIR>\extracted-AA\sprites\ama\1\ama_a25_def1.png	nearest
+but	but_b11_hohoemi1	<WORKDIR>\extracted-AA\sprites\but\1\but_b11_warai1.png	nearest
+gen	gen_a21_shian1	<WORKDIR>\extracted-AA\sprites\gen\1\gen_a21_kashikomari1.png	nearest
+jes	jes_a23_buu1	<WORKDIR>\extracted-AA\sprites\jes\1\jes_a23_nayamu1.png	nearest
+jes	jes_b21_buu1	<WORKDIR>\extracted-AA\sprites\jes\1\jes_b21_atya1.png	nearest
+mar	mar_a35_etto1	<WORKDIR>\extracted-QA\big\bmp\tati\mar\1\mar_fukigena1.png	nearest
+mar	mar_a36_etto1	<WORKDIR>\extracted-QA\big\bmp\tati\mar\1\mar_fukigena1.png	nearest
+na2	na2_a11_komaru1	<WORKDIR>\extracted-QA\big\bmp\tati\na2\1\na2_defa1.png	nearest
+nan	nan_a1_hohoemi1	<WORKDIR>\extracted-AA\sprites\nan\1\nan_a1_def1.png	nearest
+nan	nan_a2_hohoemi1	<WORKDIR>\extracted-AA\sprites\nan\1\nan_a2_def1.png	nearest
+oko	oko_a21_chohatsu1	<WORKDIR>\extracted-QA\big\bmp\tati\oko\1\oko_akuwaraia1.png	nearest
+oko	oko_a21_yoou1	<WORKDIR>\extracted-QA\big\bmp\tati\oko\1\oko_defa1.png	nearest
+s55	s55_a11_warai1	<WORKDIR>\sources-extra\s55_upper.png	xpose

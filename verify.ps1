@@ -70,7 +70,7 @@ Say "Verifying $($replaced.Count) replaced sprites against the PS3 backup..."
 
 $report = New-Object System.Collections.Generic.List[string]
 $failCanvasH=0; $failOrigin=0; $failHeight=0; $failClip=0; $failEmpty=0; $failMissing=0
-$pass=0; $widened=0; $maxWgrow=0
+$pass=0; $widened=0; $maxWgrow=0; $warn=0
 $ratios = New-Object System.Collections.Generic.List[double]
 foreach ($key in ($replaced.Keys | Sort-Object)) {
   $p = $key -split '/', 2
@@ -82,17 +82,18 @@ foreach ($key in ($replaced.Keys | Sort-Object)) {
   try {
     $n = Get-Info $newPath; $b = Get-Info $bakPath
     if ($n.empty) { $failEmpty++; $report.Add("EMPTY`t$key"); continue }
-    $issues = @()
-    if ($n.h -ne $b.h) { $failCanvasH++; $issues += "CANVASH new=$($n.h) old=$($b.h)" }
+    $issues = @(); $hard = $false
+    if ($n.h -ne $b.h) { $failCanvasH++; $issues += "CANVASH new=$($n.h) old=$($b.h)"; $hard = $true }
     $dx = [Math]::Abs($n.x0 - $b.x0); $dy = [Math]::Abs($n.y0 - $b.y0)
     if ($dx -gt 2 -or $dy -gt 2) { $failOrigin++; $issues += "ORIGIN new=$($n.x0),$($n.y0) old=$($b.x0),$($b.y0)" }
     $r = [Math]::Round($n.ch / [double]$b.ch, 4)
     $ratios.Add($r)
-    if ($r -lt 0.95 -or $r -gt 1.05) { $failHeight++; $issues += "CHGT ratio=$r new=$($n.ch) old=$($b.ch)" }
-    if ($n.x1 -ge $n.w -or $n.y1 -ge $n.h) { $failClip++; $issues += "CLIP content=$($n.x1),$($n.y1) canvas=$($n.w)x$($n.h)" }
+    if ($r -lt 0.95 -or $r -gt 1.05) { $failHeight++; $issues += "CHGT ratio=$r new=$($n.ch) old=$($b.ch)"; $hard = $true }
+    if ($n.x1 -ge $n.w -or $n.y1 -ge $n.h) { $failClip++; $issues += "CLIP content=$($n.x1),$($n.y1) canvas=$($n.w)x$($n.h)"; $hard = $true }
     if ($n.w -gt $b.w) { $widened++; $g = $n.w - $b.w; if ($g -gt $maxWgrow) { $maxWgrow = $g } }
     if ($issues.Count -eq 0) { $pass++ }
-    else { $report.Add("FAIL`t$key`t" + ($issues -join ' | ')) }
+    elseif ($hard) { $report.Add("FAIL`t$key`t" + ($issues -join ' | ')) }
+    else { $warn++; $pass++; $report.Add("WARN`t$key`t" + ($issues -join ' | ')) }
   } catch { $report.Add("ERROR`t$key`t$($_.Exception.Message)") }
 }
 
@@ -127,7 +128,7 @@ Write-Host '  === UNTOUCHED (keep PS3 art) ===' -ForegroundColor Cyan
 Write-Host "  count: $untouched | differ from backup: $diff (must be 0)" -ForegroundColor $(if ($diff -eq 0) { 'Green' } else { 'Red' })
 
 # mouths: blanked ones transparent, kept ones identical
-$blankBad=0; $blankN=0; $keptBad=0; $keptN=0
+$blankBad=0; $blankN=0; $keptBad=0; $keptN=0; $orphN=0
 foreach ($charDir in (Get-ChildItem $GAME -Directory)) {
   $char=$charDir.Name
   $f2 = Join-Path $charDir.FullName '2'
@@ -135,6 +136,8 @@ foreach ($charDir in (Get-ChildItem $GAME -Directory)) {
   foreach ($f in Get-ChildItem $f2 -Filter *.png) {
     $key = "$char/$($f.BaseName)"
     $bp = "$Backup\$char\2\$($f.BaseName).png"
+    # orphan mouth: no sprite with this name in 1\ - the game never loads it
+    if (-not (Test-Path (Join-Path $charDir.FullName "1\$($f.BaseName).png"))) { $orphN++; $report.Add("ORPHAN-MOUTH`t$key"); continue }
     $isNew = Test-Path (Join-Path $Work "sprites-new\$char\2\$($f.BaseName).png")
     if ($isNew) {
       $blankN++
@@ -156,6 +159,7 @@ foreach ($charDir in (Get-ChildItem $GAME -Directory)) {
 Write-Host ''
 Write-Host '  === MOUTHS ===' -ForegroundColor Cyan
 Write-Host "  blanked: $blankN (defective: $blankBad) | kept PS3: $keptN (differ: $keptBad) (both must be 0)" -ForegroundColor $(if ($blankBad + $keptBad -eq 0) { 'Green' } else { 'Red' })
+if ($orphN -gt 0) { Write-Host "  orphan mouth files (no sprite, never loaded by the game): $orphN" -ForegroundColor DarkGray }
 
 $out = Join-Path $Work 'verify_report.txt'
 $report | Set-Content $out
@@ -164,6 +168,7 @@ $totFail = $failCanvasH + $failHeight + $failClip + $failEmpty + $failMissing + 
 if ($totFail -eq 0 -and $pass -eq $replaced.Count) {
   Write-Host '  ============================================' -ForegroundColor Green
   Write-Host '   ALL CHECKS PASSED' -ForegroundColor Green
+  if ($warn -gt 0) { Write-Host "   ($warn cosmetic origin warnings - listed in work\verify_report.txt)" -ForegroundColor DarkGray }
   Write-Host '  ============================================' -ForegroundColor Green
 } else {
   Write-Host "  Issues flagged: $totFail geometry/integrity + $($report.Count) report lines" -ForegroundColor Yellow

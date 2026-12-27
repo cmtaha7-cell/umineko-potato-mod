@@ -39,6 +39,7 @@ $GAME = Join-Path $GamePath 'sprites'
 if (-not (Test-Path $GAME)) { Die "No sprites folder in: $GamePath" }
 if (-not (Test-Path $Backup)) { Die "No PS3 backup: $Backup`nRun INSTALL.bat first." }
 if (-not (Test-Path $Stage))  { Die "No converted sprites: $Stage`nRun INSTALL.bat first." }
+if (Get-Process onscripter-ru -ErrorAction SilentlyContinue) { Die 'The game is running - close it first, then try again. Switching while playing can leave sprites half-copied.' }
 
 # sentinel: first sprite in the map (a replaced file present in game+backup+stage)
 $mapFile = Join-Path $Work 'sources_final.txt'
@@ -94,6 +95,7 @@ if ($target -eq 'potato') {
 Write-Host "   switched in $([math]::Round($sw.Elapsed.TotalSeconds,1))s | verified: $verified" -ForegroundColor Green
 Write-Host '  ============================================' -ForegroundColor Green
 Write-Host ''
+Write-Host '   Your saves are safe - switching art never touches them (they live in ProgramData).'
 Write-Host '   Start (or restart) the game to see the change.'
 if (-not $verified) { Write-Host '   WARNING: verification failed - run VERIFY.bat.' -ForegroundColor Yellow }
 Write-Host ''
