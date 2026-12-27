@@ -10,14 +10,24 @@ function Die([string]$m){ Write-Host "`n  FATAL: $m" -ForegroundColor Red; Write
 $Backup = Join-Path $PSScriptRoot 'work\sprites-backup'
 
 Say 'STEP 1/2 - Locating game and backup...'
-foreach ($c in @($PSScriptRoot, (Split-Path $PSScriptRoot))) {
+# locate game: tool root, parent, sibling folders (tool extracted next to game)
+$parent = Split-Path $PSScriptRoot
+$candidates = @($PSScriptRoot, $parent)
+if (Test-Path $parent) { $candidates += (Get-ChildItem $parent -Directory -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName }) }
+foreach ($c in $candidates) {
   if (Test-Path (Join-Path $c 'onscripter-ru.exe')) { $GamePath = $c; break }
 }
 if (-not $GamePath) {
-  Write-Host '  Could not find onscripter-ru.exe automatically.' -ForegroundColor Yellow
-  $GamePath = Read-Host '  Type the full path to your game folder'
+  Write-Host '  Could not find the game automatically.' -ForegroundColor Yellow
+  for ($t = 0; $t -lt 3; $t++) {
+    $GamePath = Read-Host '  Type the full path to your game folder (the one containing onscripter-ru.exe)'
+    $GamePath = "$GamePath".Trim().Trim('"')
+    if ($GamePath -and (Test-Path (Join-Path $GamePath 'onscripter-ru.exe'))) { break }
+    $GamePath = ''
+    Write-Host '  No onscripter-ru.exe there - try again.' -ForegroundColor Yellow
+  }
 }
-$GamePath = $GamePath.Trim().Trim('"')
+if (-not $GamePath) { Die 'No valid game folder given.' }
 if (-not (Test-Path (Join-Path $GamePath 'sprites'))) { Die "No sprites folder in: $GamePath" }
 if (-not (Test-Path $Backup)) { Die "No backup found at: $Backup`n(If you deleted the work folder, the backup is gone - reinstall the mod to recreate it, or restore sprites another way.)" }
 $bCount = (Get-ChildItem $Backup -Recurse -Filter *.png).Count

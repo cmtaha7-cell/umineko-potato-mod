@@ -7,29 +7,29 @@ This tool converts the freely-distributed Ryukishi sprite packs from
 them into your own copy of the game — so you experience Umineko with the art
 exactly as Ryukishi07 drew it.
 
-```
-BEFORE (PS3 sprites)                 AFTER (Ryukishi sprites)
-┌──────────────────────┐             ┌──────────────────────┐
-│   (clean redrawn     │             │  (original Ryukishi  │
-│    PS3 art style)    │   ────►     │    art style)        │
-└──────────────────────┘             └──────────────────────┘
-```
-
 ---
+
+![Before: original PS3 art — After: Ryukishi07 art](preview.png)
+
+*Left = your original PS3 sprite, right = the same sprite after the mod.
+George and Kasumi are among the 123 sprites newly recovered in v1.1.0.*
 
 ## ✨ What you get
 
-- **~2,810 of 2,946 sprites (95.4%)** replaced with Ryukishi07's original art
-- Main characters at **97–100%** coverage, 40 characters at 100%
-- **100% reversible** — a full backup of your originals is made first
+- **2,933 of 2,946 sprites (99.6%)** replaced with Ryukishi07's original art
+- Main characters at **97–100%** coverage, 40+ characters at 100%
+- **100% reversible** — a full backup of your originals is made first, and
+  `SWITCH-ART.bat` flips between Ryukishi and PS3 art in seconds
 - Speech/lip-sync mouths handled correctly (Ryukishi sprites use static mouths;
   sprites that keep PS3 art keep their animated mouths)
+- `VERIFY.bat` audits every installed sprite (geometry, placement, mouths)
 - Bonus **save-permission fix** (see troubleshooting)
 
 ## ⚠️ What to expect
 
-- The remaining ~136 sprites (5%) keep PS3 art: 28 are expressions that don't
-  exist in either Ryukishi pack, ~108 are rare expressions the packs don't cover.
+- Only **13 sprites** keep PS3 art — those expressions have no Ryukishi drawing
+  in either pack (checked exhaustively: cross-pose, alternate names, QA+AA).
+  They're listed in `work\install-report.txt` after install.
 - When an expression isn't an exact match, the closest available Ryukishi
   expression in the same pose is used (flagged internally as `xpose`).
 - Ryukishi's art is proportionally chunkier — characters look a bit beefier at
@@ -73,8 +73,9 @@ folder** — the one containing `onscripter-ru.exe`:
     └── ...
 ```
 
-The installer finds your game automatically this way. (Anywhere else works
-too — it will simply ask you to paste the game folder path when it runs.)
+The installer finds your game automatically this way — putting it **next to**
+the game folder also works. Anywhere else, and it will simply ask you to paste
+the game folder path when it runs.
 
 ### 3. Run it
 
@@ -87,11 +88,26 @@ too — it will simply ask you to paste the game folder path when it runs.)
 Already installed once? Rerunning is safe: downloads, extraction, backup, and
 already-converted sprites are all skipped automatically (incremental).
 
-## ↩️ Revert
+## ↩️ Revert / switch
 
-Double-click **`REVERT.bat`** — restores your original PS3 sprites from the
-backup made during install. The tool folder keeps the backup, so you can
-re-install any time.
+- **`REVERT.bat`** — full restore of your original PS3 sprites from the backup
+  made during install.
+- **`SWITCH-ART.bat`** — instant toggle between **Ryukishi** and **PS3** art
+  (copies from the backup/staging trees, verifies with a checksum, takes a few
+  seconds). Run it again to flip back. No re-download, no re-conversion.
+
+## ✅ Verify
+
+Double-click **`VERIFY.bat`** to audit your install: canvas heights vs the
+originals, content placement, height ratios, untouched files, and lip-sync
+mouths. Prints a PASS/FAIL summary and writes details to
+`work\verify_report.txt`.
+
+## 📋 Install report
+
+After every install, `work\install-report.txt` lists exactly what changed:
+how many sprites were converted (by source type), and the full list of
+sprites that keep PS3 art. Great to attach when reporting an issue.
 
 ## 💾 Save fix (troubleshooting)
 
@@ -111,14 +127,19 @@ untouched.
 ```
 umineko-potato-mod/
 ├── README.md          ← you are here
+├── preview.png        ← before/after comparison
 ├── INSTALL.bat        ← double-click to install
 ├── REVERT.bat         ← double-click to restore PS3 sprites
+├── SWITCH-ART.bat     ← toggle Ryukishi / PS3 art instantly
+├── VERIFY.bat         ← audit the install (geometry, mouths, integrity)
 ├── FIX-SAVES.bat      ← save-permission fix
 ├── install.ps1        ← the pipeline (download → extract → backup → convert → install)
 ├── revert.ps1
+├── switch-art.ps1
+├── verify.ps1
 ├── fix-saves.ps1
 └── data/
-    └── sources_final.txt   ← sprite name mapping (2,810 entries, paths only —
+    └── sources_final.txt   ← sprite name mapping (2,933 entries, paths only —
                               no game assets are included in this package)
 ```
 

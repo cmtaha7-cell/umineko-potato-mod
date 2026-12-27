@@ -23,7 +23,10 @@ function Die([string]$msg) { Write-Host "`n  FATAL: $msg" -ForegroundColor Red; 
 # ---------- 1. locate the game ----------
 Say 'STEP 1/8 - Locating your Umineko Project game folder...'
 if (-not $GamePath) {
-  foreach ($c in @($ToolRoot, (Split-Path $ToolRoot))) {
+  $parent = Split-Path $ToolRoot
+  $candidates = @($ToolRoot, $parent)
+  if (Test-Path $parent) { $candidates += (Get-ChildItem $parent -Directory -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName }) }
+  foreach ($c in $candidates) {
     if (Test-Path (Join-Path $c 'onscripter-ru.exe')) { $GamePath = $c; break }
   }
 }
@@ -241,6 +244,35 @@ robocopy $STAGE $gameSprites /E /NFL /NDL /NJH /NJS /R:2 /W:2 | Out-Null
 if ($LASTEXITCODE -ge 8) { Die "Install failed (robocopy code $LASTEXITCODE). Your originals are in work\sprites-backup." }
 
 $finalCount = (Get-ChildItem $gameSprites -Directory | ForEach-Object { $d = Join-Path $_.FullName '1'; if (Test-Path $d) { (Get-ChildItem $d -Filter *.png).Count } } | Measure-Object -Sum).Sum
+
+# ---------- install report ----------
+$keptList = @()
+foreach ($charDir in (Get-ChildItem $gameSprites -Directory)) {
+  $d1 = Join-Path $charDir.FullName '1'
+  if (-not (Test-Path $d1)) { continue }
+  foreach ($f in Get-ChildItem $d1 -Filter *.png) {
+    $k = "$($charDir.Name)/$($f.BaseName)"
+    if (-not $map.ContainsKey($k)) { $keptList += $k }
+  }
+}
+$xposeCount = 0
+foreach ($k in $map.Keys) { if ($xpose.ContainsKey($k)) { $xposeCount++ } }
+$rep = New-Object System.Collections.Generic.List[string]
+$rep.Add('=== Umineko Potato Mod - install report ===')
+$rep.Add("date    : $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')")
+$rep.Add("game    : $GamePath")
+$rep.Add("converted (Ryukishi art) : $done  (of $($map.Count) mapped; $($skippedNoTarget) targets not present in this game version)")
+$rep.Add("  exact/near pose sources : $($done - $xposeCount)")
+$rep.Add("  nearest-pose sources    : $xposeCount (flagged xpose)")
+$rep.Add("kept PS3 art              : $($keptList.Count)")
+$rep.Add("mouth overlays blanked    : $blanked")
+$rep.Add("PS3 backup                : $Backup")
+$rep.Add('')
+$rep.Add('--- sprites keeping PS3 art (no Ryukishi art exists for these) ---')
+foreach ($k in ($keptList | Sort-Object)) { $rep.Add($k) }
+$reportPath = Join-Path $Work 'install-report.txt'
+[System.IO.File]::WriteAllLines($reportPath, $rep)
+
 Write-Host ''
 Write-Host '  ============================================' -ForegroundColor Green
 Write-Host "   INSTALL COMPLETE!" -ForegroundColor Green
@@ -251,6 +283,8 @@ Write-Host '  ============================================' -ForegroundColor Gre
 Write-Host ''
 Write-Host '   - Start the game normally (no admin needed).'
 Write-Host '   - Speech mouths are static on replaced sprites (normal).'
+Write-Host '   - Report: work\install-report.txt (what changed, what kept PS3 art).'
+Write-Host '   - VERIFY.bat audits the install. SWITCH-ART.bat toggles Ryukishi/PS3.'
 Write-Host '   - To revert: run REVERT.bat (originals are in work\sprites-backup).'
 Write-Host ''
 Write-Host 'Press Enter to close.'
